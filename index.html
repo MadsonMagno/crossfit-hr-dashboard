@@ -11,7 +11,7 @@
     <header class="topbar">
         <div class="logo">
             <h1>GAMA <span>CF</span></h1>
-            <span class="badge">MVP Simulator</span>
+            <span class="badge">MVP</span>
         </div>
         <div class="header-center">
             <div id="workout-timer-container" class="timer-container hidden">
@@ -19,6 +19,7 @@
                 <span class="timer-label">TEMPO DE WOD</span>
                 <span id="workout-timer" class="timer-digits">00:00:00</span>
             </div>
+            <span id="ble-status" class="ble-status hidden">0/0 pulseiras com sinal</span>
         </div>
         <div class="actions">
             <button id="btn-start-class" class="btn btn-primary">Iniciar Aula</button>
@@ -40,7 +41,8 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Configurar Aula</h2>
-                <p>Vincule os alunos às pulseiras para o treino.</p>
+                <p>Vincule os alunos às pulseiras para o treino. Deixe sem conectar para simular.</p>
+                <p class="modal-hint">A idade define as zonas de FC (Tanaka). Sem idade, usamos 30 anos como referência.</p>
             </div>
             
             <form id="setup-form">

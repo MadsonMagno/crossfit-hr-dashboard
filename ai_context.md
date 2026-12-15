@@ -3,30 +3,56 @@
 **Objetivo:** Este arquivo serve como "memória" para a IA do Antigravity. Como o usuário alternará entre o computador do trabalho e o pessoal, ler este arquivo permitirá que a IA entenda exatamente em que pé o projeto está, sem precisar do histórico de chat original.
 
 ## Resumo do Projeto
-- **Projeto:** MVP de Painel de Frequência Cardíaca para CrossFit.
-- **Hardware Alvo:** Coospo HW807 (ou similares via Bluetooth/ANT+).
-- **Tecnologia do MVP:** Vanilla HTML, CSS, JS (foco na Web Bluetooth API futuramente, uso de simulador no presente).
-- **Design:** Premium, vibrante, "Dark Mode" de academia.
+- **Projeto:** MVP de Painel de Frequência Cardíaca para CrossFit (Gama CF / cliente Tâmara).
+- **Hardware Alvo:** Coospo HW807 (BLE 5.0 + ANT+, com memória interna lida só pelo app Heartool) e similares com GATT `0x180D`.
+- **Tecnologia do MVP:** Vanilla HTML, CSS, JS (Web Bluetooth API + simulador híbrido).
+- **Design:** Premium, vibrante, "Dark Mode" de academia, otimizado para TV em paisagem.
 - **Autor:** MadsonMagno.
 
-## Status Atual
-- **Feedback da Cliente (Tamara - Gama CF):** Validou e elogiou o MVP ("Achei top"). Comprometeu-se a fornecer 1 pulseira modelo para início imediato dos testes reais.
-- **Novas Features Implementadas com Sucesso:**
-  1. **Relatório Final pós-treino (Debrief HYROX):** Tela de fechamento ao encerrar o treino exibindo Kcal gastas, BPM médio/máximo, zona predominante, barra de distribuição de tempo nas zonas (Z1 a Z5 no estilo Apple Watch) e dicas do coach para debrief em frente à TV.
-  2. **Cronômetro de WOD:** Mostrador de tempo decorrido no topo da tela durante o treino.
-  3. **Vagas Dinâmicas de Alunos:** Formulário de início de aula agora permite adicionar/remover atletas conforme a turma (ex: Tamara, Pedro Lagarto, Madson).
-- **Decisão Estratégica de Hardware (Adequação da Cliente):**
-  - **Problema resolvido:** O PC da recepção é muito movimentado e causaria conflitos/quedas se espelhado na TV.
-  - **Solução aprovada:** Usar o **smartphone Samsung Galaxy ocioso** do próprio box para gerenciar a aula e espelhar na TV via **Chromecast** (Smart View). O Google Chrome no Android tem suporte nativo total à Web Bluetooth API!
+## Status Atual (15/12/2026)
+- **Cliente testando há 1 semana** com pulseira real. Feedback: visual/interatividade ("galera amou"), vibração/alertas na Z5 percebidos como diferencial. Pontos negativos: desconexão na rua (100 m), atraso de 5–10 s entre relógio e TV, travamento no meio do treino exigindo reconectar/perder a aula.
+- **Operação real:** a aula roda no **notebook da recepção** (não no Galaxy), espelhada por HDMI na TV. `navigator.bluetooth` só funciona em Chrome desktop e em contexto seguro (HTTPS/localhost) — `file://` não funciona.
+- **Capacidade:** turmas de até **20 alunos/hora**; início pretendido com **10 pulseiras** (primeiros 10 alunos) e cobrança de monitoramento no plano.
 
-## Resumo dos Requisitos do Próximo Passo
-1. **Pulseira Real de Teste:** Receber a pulseira modelo que a Tamara providenciará para testar a conexão física.
-2. **Deploy HTTPS (Concluído ✅):** Projeto online no GitHub Pages ([https://madsonmagno.github.io/crossfit-hr-dashboard/](https://madsonmagno.github.io/crossfit-hr-dashboard/)) para rodar no Galaxy com Web Bluetooth API habilitado.
-3. **Módulo Web Bluetooth API:** Conexão com o serviço GATT Heart Rate (`0x180D`) das pulseiras reais.
-4. **Espelhamento Chromecast:** Validar o fluxo de espelhamento do Galaxy em modo paisagem (landscape) para a TV.
+## Decisões de Arquitetura (15/12)
+1. **Seguir com Bluetooth** nesta fase (custo zero). ANT+ fica como fase 2.
+2. **Não investir em receptor ANT+ agora.** Ordem correta: reconexão automática → banco de dados → pulseiras → receptor.
+3. **Piloto com 6–8 pulseiras simultâneas** no mesmo notebook; 10 é o teto físico recomendado, 20 exige segundo ponto/receptor.
+4. **Não prometer 500 m de alcance com receptor fixo.** Corrida de 500 m só é coberta com receptor móvel (celular do coach/colete) ou importação posterior.
+5. **Lacuna honesta:** trecho fora de alcance fica registrado como "sem sinal"; nada de BPM inventado.
+6. **Clinic WhatsApp** é oferta separada da academia (bloco à parte, sem misturar escopo/preço).
+
+## Implementado nesta rodada (código)
+1. **Reconexão automática** (loop de 4 s) usando `device.gatt.connect()` + re-`startNotifications()`; retoma a contagem de onde parou, sem zerar estatísticas.
+2. **Estado "SEM SINAL"** no card após 12 s sem pacote (ou `gattserverdisconnected`): borda tracejada, BPM apagado, tag no topo e contador global "X/Y pulseiras com sinal".
+3. **Zonas por idade (Tanaka: FCmáx = 208 − 0,7 × idade)**: Z1 50–60%, Z2 60–70%, Z3 70–80%, Z4 80–90%, Z5 ≥90%. Idade opcional (fallback 30 anos, rotulado como "FCmáx est.").
+4. **Layout dinâmico**: 1 atleta ocupa a tela (BPM gigante), 2 dividem, 3–20 têm grades específicas (até 7 colunas, cabe em 1080p).
+5. **Falha de pareamento não vira simulação**: se o bind falhar, o atleta entra como "erro de conexão" e é reprocessado pelo loop de reconexão (antes caía silenciosamente no simulador).
+6. **Debrief** agora mostra "Sem sinal" (tempo de lacuna) por atleta e % de zonas sobre o tempo com sinal.
+7. **Correção de CSS**: o media query usava `or` (inválido) — trocado por vírgula; o modo compacto de TV, que estava sendo ignorado pelo navegador, passou a valer.
+
+## Diagnóstico Técnico (para responder à cliente)
+- O atraso de 5–10 s é do **sensor óptico** (suavização), não da versão do Bluetooth. Teste: cinta peitoral (Polar H10) no mesmo notebook.
+- **Dongle USB Bluetooth 5.1/5.3 com antena** melhora estabilidade/alcance, não latência. Usar em USB 2.0, longe de USB 3.0, com extensor.
+- **Limite prático:** ~7 conexões GATT ativas no Android/Windows; 1 toque por pulseira no Chrome (`requestDevice`), Web Bluetooth ponto-a-ponto.
+- **ANT+:** 8 canais por dongle (2 dongles = 16), broadcast, sem toques; alcance documentado ~10 m (até 30 m em linha de vista).
+- **Mini PC/TV box** só é necessário quando a recepção não puder ceder o notebook ou na migração para ANT+.
+
+## Benchmark Moovz (concorrente)
+- TV Box Android + dongle ANT+ USB; cadastro de band por Device ID com PIN de 2 dígitos; alcance documentado até 10 m; recomenda múltiplas TV Boxes para salas grandes.
+- Possui zonas por perfil, login do aluno e ranking, mas **não faz merge de dados offline** — diferencial nosso: edge com gravação local (SQLite) + sync.
+- Preço só via proposta comercial (desconhecido).
+
+## Próximos Passos
+1. **[ ]** Rodar o piloto com 6–8 pulseiras reais e medir quedas/latência no notebook.
+2. **[ ]** Validar a reconexão na rua (entrar/sair do alcance) em aula real.
+3. **[ ]** Definir e comprar as 10 pulseiras (HW807 ≈ R$ 250–400 cada) + carregador múltiplo/hub.
+4. **[ ]** Fase 2: banco (Supabase free) para histórico/login do aluno.
+5. **[ ]** Só depois: receptor ANT+ (dongle + mini PC/TV box, ~R$ 1.800–3.000).
+6. **[ ]** Apresentar oferta do Clinic WhatsApp para a academia em conversa separada.
 
 ## Instruções para a IA (Quando lido em nova máquina)
 Se você (IA) estiver lendo este arquivo em uma nova sessão no outro computador:
 1. Leia este arquivo, o `implementation_plan.md` e o `task.md`.
-2. O dashboard atual possui: simulador realista, cronômetro, gestão de atletas, **Relatório Debrief Pós-WOD** completo e módulo **Web Bluetooth API** (GATT 0x180D) rodando de forma híbrida com a simulação. O layout foi otimizado agressivamente para espelhamento (Landscape) em TVs.
-3. A prioridade técnica agora é aguardar a validação do cliente testando a pulseira real no smartphone Galaxy. Após validação física, o próximo grande passo estrutural de código é iniciar a **Fase 2 (Sincronização em Nuvem com Firebase/Supabase)** para remover a dependência de espelhamento/cabo.
+2. O dashboard atual possui: simulador, cronômetro, gestão de atletas com idade, zonas Tanaka, reconexão automática, estado "sem sinal", debrief completo e layout dinâmico de 1 a 20 atletas.
+3. Prioridade: **estabilidade em aula real** (não adicionar features que aumentem a carga de conexões sem medir). Não prometer 20 alunos via BLE em um único aparelho.
