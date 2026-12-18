@@ -12,7 +12,8 @@
 ## Status Atual (15/12/2026)
 - **Cliente testando há 1 semana** com pulseira real. Feedback: visual/interatividade ("galera amou"), vibração/alertas na Z5 percebidos como diferencial. Pontos negativos: desconexão na rua (100 m), atraso de 5–10 s entre relógio e TV, travamento no meio do treino exigindo reconectar/perder a aula.
 - **Operação real:** a aula roda no **notebook da recepção** (não no Galaxy), espelhada por HDMI na TV. `navigator.bluetooth` só funciona em Chrome desktop e em contexto seguro (HTTPS/localhost) — `file://` não funciona.
-- **Capacidade:** turmas de até **20 alunos/hora**; início pretendido com **10 pulseiras** (primeiros 10 alunos) e cobrança de monitoramento no plano.
+- **Capacidade:** turmas de até **20 alunos/hora**, com **média de 12 a 15 alunos por aula** (informado em 15/12). Início pretendido com **10 pulseiras** (primeiros 10 alunos) e cobrança de monitoramento no plano.
+- **Visual na TV (pedido da cliente em 15/12):** não exibir nada de "sem sinal" para o aluno. Ao cair o sinal, o card **congela no último BPM válido** (mesma cor de zona, sem aviso). A reconexão segue automática e silenciosa. A lacuna continua sendo registrada e aparece apenas no **relatório final** ("Sem sinal: 00:14"). O contador "X/Y pulseiras com sinal" do cabeçalho foi removido da TV.
 
 ## Decisões de Arquitetura (15/12)
 1. **Seguir com Bluetooth** nesta fase (custo zero). ANT+ fica como fase 2.
@@ -23,8 +24,9 @@
 6. **Clinic WhatsApp** é oferta separada da academia (bloco à parte, sem misturar escopo/preço).
 
 ## Implementado nesta rodada (código)
+0. **Visual discreto (18/12):** card congela no último estado válido quando o sinal cai (sem "SEM SINAL"/"reconectando"/"erro" na tela); reconexão silenciosa; lacuna só no debrief. Estilos `signal-lost`/`ble-status` removidos.
 1. **Reconexão automática** (loop de 4 s) usando `device.gatt.connect()` + re-`startNotifications()`; retoma a contagem de onde parou, sem zerar estatísticas.
-2. **Estado "SEM SINAL"** no card após 12 s sem pacote (ou `gattserverdisconnected`): borda tracejada, BPM apagado, tag no topo e contador global "X/Y pulseiras com sinal".
+2. **Lacuna interna "signalLost"** após 12 s sem pacote (ou `gattserverdisconnected`): não acumula estatística durante a queda, só incrementa `gapSeconds`. (Antes aparecia no card; agora só no relatório.)
 3. **Zonas por idade (Tanaka: FCmáx = 208 − 0,7 × idade)**: Z1 50–60%, Z2 60–70%, Z3 70–80%, Z4 80–90%, Z5 ≥90%. Idade opcional (fallback 30 anos, rotulado como "FCmáx est.").
 4. **Layout dinâmico**: 1 atleta ocupa a tela (BPM gigante), 2 dividem, 3–20 têm grades específicas (até 7 colunas, cabe em 1080p).
 5. **Falha de pareamento não vira simulação**: se o bind falhar, o atleta entra como "erro de conexão" e é reprocessado pelo loop de reconexão (antes caía silenciosamente no simulador).
@@ -43,13 +45,18 @@
 - Possui zonas por perfil, login do aluno e ranking, mas **não faz merge de dados offline** — diferencial nosso: edge com gravação local (SQLite) + sync.
 - Preço só via proposta comercial (desconhecido).
 
+## Clinic WhatsApp (contexto da cliente)
+- No áudio de 15/12 19:16, Tâmara relata que já usa o **WhatsApp oficial (API do Meta)** com automação própria/integração: agendamento de aula experimental, fechamento de contrato, renovação e lembretes, liberando a recepção.
+- Implicação para a oferta: **não vender automação básica de agendamento** (ela já tem). Posicionar o Clinic WhatsApp como camada extra (ex.: pós-venda, retenção, cobrança, reativação de inativos, integração com o histórico do painel de FC).
+
 ## Próximos Passos
 1. **[ ]** Rodar o piloto com 6–8 pulseiras reais e medir quedas/latência no notebook.
+   - **Atenção:** média de 12–15 alunos por aula > limite BLE (~7–8). Definir com a cliente: rodízio/parte da turma no piloto, ou antecipar fase 2 (segundo ponto receptor/ANT+) se ela quiser cobrir a turma inteira.
 2. **[ ]** Validar a reconexão na rua (entrar/sair do alcance) em aula real.
 3. **[ ]** Definir e comprar as 10 pulseiras (HW807 ≈ R$ 250–400 cada) + carregador múltiplo/hub.
 4. **[ ]** Fase 2: banco (Supabase free) para histórico/login do aluno.
 5. **[ ]** Só depois: receptor ANT+ (dongle + mini PC/TV box, ~R$ 1.800–3.000).
-6. **[ ]** Apresentar oferta do Clinic WhatsApp para a academia em conversa separada.
+6. **[ ]** Apresentar oferta do Clinic WhatsApp para a academia em conversa separada (ver contexto acima).
 
 ## Instruções para a IA (Quando lido em nova máquina)
 Se você (IA) estiver lendo este arquivo em uma nova sessão no outro computador:

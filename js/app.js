@@ -298,13 +298,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Dashboard
     // ============================================================
     const signalLabel = (student) => {
+        // Visual discreto na TV: nunca exibir "sem sinal", "erro" ou "reconectando"
+        // para o aluno. A lacuna fica registrada internamente e no relatório final.
         if (student.source === 'sim') return { text: '● sim', cls: 'sig-sim' };
-        if (student.bleState === 'connected' && !student.signalLost) {
-            return { text: '● ble', cls: 'sig-ok' };
-        }
-        if (student.bleState === 'error') return { text: '● erro', cls: 'sig-lost' };
-        if (student.hasEverReceived) return { text: '● sem sinal', cls: 'sig-lost' };
-        return { text: '● aguardando', cls: 'sig-wait' };
+        return { text: '● ble', cls: 'sig-ok' };
     };
 
     const renderDashboard = () => {
@@ -328,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const sig = signalLabel(student);
 
             const card = document.createElement('div');
-            card.className = `student-card ${zone.cls}${student.signalLost ? ' signal-lost' : ''}`;
+            card.className = `student-card ${zone.cls}`;
             card.id = `student-${student.id}`;
 
             card.innerHTML = `
@@ -341,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="bpm-value">${student.bpm > 0 ? student.bpm : '--'}</span>
                     <span class="bpm-label">bpm</span>
                 </div>
-                <div class="zone-label">${student.bpm > 0 ? zone.label : 'Aguardando sinal'}</div>
+                <div class="zone-label">${student.bpm > 0 ? zone.label : 'Lendo pulso...'}</div>
                 <div class="card-meta">
                     <span class="zone-range">${getZoneRangeLabel(zone.id, student.maxBpm)}</span>
                     <span class="age-tag">${student.age ? student.age + ' anos' : 'idade n/d'} · ${student.age ? 'FCmáx' : 'FCmáx est.'} ${student.maxBpm}</span>
@@ -358,9 +355,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const zone = getZone(student.bpm, student.maxBpm);
         const sig = signalLabel(student);
-        const lost = student.signalLost;
 
-        card.className = `student-card ${lost ? 'zone-0 signal-lost' : zone.cls}`;
+        // Quando o sinal cai, o card congela exatamente no último estado válido
+        // (cor da zona, BPM e rótulo). Nada muda na tela do aluno.
+        card.className = `student-card ${zone.cls}`;
 
         const bpmEl = card.querySelector('.bpm-value');
         const zoneEl = card.querySelector('.zone-label');
@@ -368,10 +366,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const rangeEl = card.querySelector('.zone-range');
 
         bpmEl.textContent = student.bpm > 0 ? student.bpm : '--';
-        bpmEl.classList.toggle('stale', lost);
+        bpmEl.classList.remove('stale');
 
         if (student.bpm > 0) {
-            zoneEl.textContent = lost ? 'Sem sinal' : zone.label;
+            zoneEl.textContent = zone.label;
             rangeEl.textContent = getZoneRangeLabel(zone.id, student.maxBpm);
         }
 
@@ -380,15 +378,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateBleStatus = () => {
-        const bleStudents = students.filter(s => s.source === 'ble');
-        if (bleStudents.length === 0) {
-            bleStatus.classList.add('hidden');
-            return;
-        }
-        const online = bleStudents.filter(s => !s.signalLost).length;
-        bleStatus.classList.remove('hidden');
-        bleStatus.className = `ble-status ${online === bleStudents.length ? 'ok' : 'warn'}`;
-        bleStatus.textContent = `${online}/${bleStudents.length} pulseiras com sinal`;
+        // O contador "X/Y pulseiras com sinal" foi removido da TV a pedido da cliente
+        // (não expor falhas de conexão para os alunos). Informação fica no relatório.
+        if (bleStatus) bleStatus.classList.add('hidden');
     };
 
     // ============================================================
@@ -734,7 +726,6 @@ document.addEventListener('DOMContentLoaded', () => {
         debriefModal.classList.add('hidden');
         btnEndClass.classList.add('hidden');
         btnStartClass.classList.remove('hidden');
-        bleStatus.classList.add('hidden');
 
         renderDashboard();
         initSetupForm();

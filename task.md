@@ -33,6 +33,8 @@
 - [x] Corrigir media query de TV (`or` inválido → vírgula)
 
 ## Próximos Passos (Piloto)
+- [x] Remover aviso visual de "sem sinal" da TV (card congela no último BPM válido; lacuna só no relatório) — pedido da Tâmara em 15/12
+- [ ] Definir com a cliente a cobertura da turma: média de 12–15 alunos/aula > limite BLE (~7–8)
 - [ ] Rodar piloto com 6–8 pulseiras simultâneas no notebook e medir quedas/latência
 - [ ] Testar reconexão na rua (sair e voltar ao alcance) em aula real
 - [ ] Teste de latência: cinta peitoral × pulseira óptica
