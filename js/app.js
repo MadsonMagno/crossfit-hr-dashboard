@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================================
     const signalLabel = (student) => {
         // Visual discreto na TV: nunca exibir "sem sinal", "erro" ou "reconectando"
-        // para o aluno. A lacuna fica registrada internamente e no relatório final.
+        // para o aluno. A lacuna é apenas interna (não aparece em lugar nenhum).
         if (student.source === 'sim') return { text: '● sim', cls: 'sig-sim' };
         return { text: '● ble', cls: 'sig-ok' };
     };
@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateBleStatus = () => {
         // O contador "X/Y pulseiras com sinal" foi removido da TV a pedido da cliente
-        // (não expor falhas de conexão para os alunos). Informação fica no relatório.
+        // (não expor falhas de conexão em lugar nenhum).
         if (bleStatus) bleStatus.classList.add('hidden');
     };
 
@@ -514,7 +514,6 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (predominantZoneId === 2) coachTip = '⚠️ Pode apertar mais no próximo';
             else if (predominantZoneId <= 1) coachTip = '⚠️ Intensidade baixa nesta sessão';
 
-            const gapText = student.gapSeconds > 0 ? formatTime(student.gapSeconds) : '—';
             const sourceTag = student.source === 'ble' ? 'Pulseira BLE' : 'Simulado';
 
             const card = document.createElement('div');
@@ -540,10 +539,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="stat-num">${maxBpm || '--'}</span>
                         <span class="stat-lbl">BPM Pico</span>
                     </div>
-                    <div class="stat-item">
-                        <span class="stat-num">${gapText}</span>
-                        <span class="stat-lbl">Sem sinal</span>
-                    </div>
                 </div>
 
                 <div class="debrief-zone-row">
@@ -557,7 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="zone-distribution-block">
                     <div class="zone-distribution-header">
                         <span>Distribuição de Zonas</span>
-                        <span>% do tempo com sinal</span>
+                        <span>% do tempo</span>
                     </div>
                     <div class="zone-progress-bar">
                         <div class="zone-segment z1" style="width: ${zPct[1]}%" title="Z1: ${zPct[1]}%"></div>

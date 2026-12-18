@@ -25,7 +25,7 @@
 ## Fase 1.5: Estabilidade em Aula Real (Concluído em 15/12)
 - [x] Reconexão automática ao voltar ao alcance, sem reiniciar a aula
 - [x] Estado "SEM SINAL" no card (12 s sem pacote) + contador "X/Y pulseiras com sinal"
-- [x] Lacuna registrada no debrief ("Sem sinal") sem inventar BPM
+- [x] Lacuna contabilizada apenas internamente (sem exibição e sem inventar BPM)
 - [x] Zonas por idade com fórmula de Tanaka (208 − 0,7 × idade)
 - [x] Campo de idade opcional no cadastro (fallback 30 anos, rotulado como estimado)
 - [x] Layout dinâmico: 1 atleta em tela cheia, 2 dividindo, grades de 3 a 20 atletas
@@ -33,7 +33,7 @@
 - [x] Corrigir media query de TV (`or` inválido → vírgula)
 
 ## Próximos Passos (Piloto)
-- [x] Remover aviso visual de "sem sinal" da TV (card congela no último BPM válido; lacuna só no relatório) — pedido da Tâmara em 15/12
+- [x] Remover aviso visual de "sem sinal" em todos os lugares: TV e relatório (card congela no último BPM válido; relatório só com consolidado do treino) — pedido da Tâmara em 15/12
 - [ ] Definir com a cliente a cobertura da turma: média de 12–15 alunos/aula > limite BLE (~7–8)
 - [ ] Rodar piloto com 6–8 pulseiras simultâneas no notebook e medir quedas/latência
 - [ ] Testar reconexão na rua (sair e voltar ao alcance) em aula real

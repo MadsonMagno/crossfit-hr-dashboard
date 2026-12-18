@@ -776,7 +776,7 @@ input:focus {
 
 .debrief-stats-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     background: rgba(0, 0, 0, 0.3);
     border-radius: 12px;
     padding: 0.9rem;

@@ -13,24 +13,24 @@
 - **Cliente testando há 1 semana** com pulseira real. Feedback: visual/interatividade ("galera amou"), vibração/alertas na Z5 percebidos como diferencial. Pontos negativos: desconexão na rua (100 m), atraso de 5–10 s entre relógio e TV, travamento no meio do treino exigindo reconectar/perder a aula.
 - **Operação real:** a aula roda no **notebook da recepção** (não no Galaxy), espelhada por HDMI na TV. `navigator.bluetooth` só funciona em Chrome desktop e em contexto seguro (HTTPS/localhost) — `file://` não funciona.
 - **Capacidade:** turmas de até **20 alunos/hora**, com **média de 12 a 15 alunos por aula** (informado em 15/12). Início pretendido com **10 pulseiras** (primeiros 10 alunos) e cobrança de monitoramento no plano.
-- **Visual na TV (pedido da cliente em 15/12):** não exibir nada de "sem sinal" para o aluno. Ao cair o sinal, o card **congela no último BPM válido** (mesma cor de zona, sem aviso). A reconexão segue automática e silenciosa. A lacuna continua sendo registrada e aparece apenas no **relatório final** ("Sem sinal: 00:14"). O contador "X/Y pulseiras com sinal" do cabeçalho foi removido da TV.
+- **Visual na TV (pedido da cliente em 15/12):** não exibir nada de "sem sinal" em lugar nenhum (nem na TV nem no relatório). Ao cair o sinal, o card **congela no último BPM válido** (mesma cor de zona, sem aviso). A reconexão segue automática e silenciosa, mantendo a sessão ativa (estatísticas, zonas e cronômetro continuam de onde estavam). O contador "X/Y pulseiras com sinal" do cabeçalho foi removido. O relatório final mostra só o consolidado do treino (Kcal, BPM médio, BPM pico, zona predominante e distribuição). `gapSeconds` continua sendo contado apenas internamente, sem exibição.
 
 ## Decisões de Arquitetura (15/12)
 1. **Seguir com Bluetooth** nesta fase (custo zero). ANT+ fica como fase 2.
 2. **Não investir em receptor ANT+ agora.** Ordem correta: reconexão automática → banco de dados → pulseiras → receptor.
 3. **Piloto com 6–8 pulseiras simultâneas** no mesmo notebook; 10 é o teto físico recomendado, 20 exige segundo ponto/receptor.
 4. **Não prometer 500 m de alcance com receptor fixo.** Corrida de 500 m só é coberta com receptor móvel (celular do coach/colete) ou importação posterior.
-5. **Lacuna honesta:** trecho fora de alcance fica registrado como "sem sinal"; nada de BPM inventado.
+5. **Sem lacuna visível:** trecho fora de alcance não é exibido em lugar nenhum; simplesmente não soma estatística (nada de BPM inventado) e a sessão continua ao reconectar.
 6. **Clinic WhatsApp** é oferta separada da academia (bloco à parte, sem misturar escopo/preço).
 
 ## Implementado nesta rodada (código)
-0. **Visual discreto (18/12):** card congela no último estado válido quando o sinal cai (sem "SEM SINAL"/"reconectando"/"erro" na tela); reconexão silenciosa; lacuna só no debrief. Estilos `signal-lost`/`ble-status` removidos.
+0. **Visual discreto (18/12):** card congela no último estado válido quando o sinal cai (sem "SEM SINAL"/"reconectando"/"erro" na tela); reconexão silenciosa e sessão mantida ativa; nada de "sem sinal" nem no debrief. Estilos `signal-lost`/`ble-status` removidos.
 1. **Reconexão automática** (loop de 4 s) usando `device.gatt.connect()` + re-`startNotifications()`; retoma a contagem de onde parou, sem zerar estatísticas.
-2. **Lacuna interna "signalLost"** após 12 s sem pacote (ou `gattserverdisconnected`): não acumula estatística durante a queda, só incrementa `gapSeconds`. (Antes aparecia no card; agora só no relatório.)
+2. **Lacuna interna "signalLost"** após 12 s sem pacote (ou `gattserverdisconnected`): não acumula estatística durante a queda, só incrementa `gapSeconds` internamente (nunca exibido).
 3. **Zonas por idade (Tanaka: FCmáx = 208 − 0,7 × idade)**: Z1 50–60%, Z2 60–70%, Z3 70–80%, Z4 80–90%, Z5 ≥90%. Idade opcional (fallback 30 anos, rotulado como "FCmáx est.").
 4. **Layout dinâmico**: 1 atleta ocupa a tela (BPM gigante), 2 dividem, 3–20 têm grades específicas (até 7 colunas, cabe em 1080p).
 5. **Falha de pareamento não vira simulação**: se o bind falhar, o atleta entra como "erro de conexão" e é reprocessado pelo loop de reconexão (antes caía silenciosamente no simulador).
-6. **Debrief** agora mostra "Sem sinal" (tempo de lacuna) por atleta e % de zonas sobre o tempo com sinal.
+6. **Debrief** mostra apenas o consolidado do treino: Kcal, BPM médio, BPM pico, zona predominante e distribuição de zonas (% do tempo).
 7. **Correção de CSS**: o media query usava `or` (inválido) — trocado por vírgula; o modo compacto de TV, que estava sendo ignorado pelo navegador, passou a valer.
 
 ## Diagnóstico Técnico (para responder à cliente)
@@ -61,5 +61,5 @@
 ## Instruções para a IA (Quando lido em nova máquina)
 Se você (IA) estiver lendo este arquivo em uma nova sessão no outro computador:
 1. Leia este arquivo, o `implementation_plan.md` e o `task.md`.
-2. O dashboard atual possui: simulador, cronômetro, gestão de atletas com idade, zonas Tanaka, reconexão automática, estado "sem sinal", debrief completo e layout dinâmico de 1 a 20 atletas.
+2. O dashboard atual possui: simulador, cronômetro, gestão de atletas com idade, zonas Tanaka, reconexão automática silenciosa (card congela e retoma a sessão), debrief consolidado e layout dinâmico de 1 a 20 atletas.
 3. Prioridade: **estabilidade em aula real** (não adicionar features que aumentem a carga de conexões sem medir). Não prometer 20 alunos via BLE em um único aparelho.
