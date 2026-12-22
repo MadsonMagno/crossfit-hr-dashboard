@@ -2,6 +2,18 @@
 
 **Objetivo:** Este arquivo serve como "memória" para a IA do Antigravity. Como o usuário alternará entre o computador do trabalho e o pessoal, ler este arquivo permitirá que a IA entenda exatamente em que pé o projeto está, sem precisar do histórico de chat original.
 
+## Atualização de Direção (22/12/2026)
+- **Produto:** passa a se chamar **HyMax** ("eleve seu treino funcional ao máximo"). Evitar usar HYROX como marca/logo/domínio (marca registrada de terceiros); usar apenas em contexto descritivo interno.
+- **Arquitetura:** monólito **Laravel + MySQL** em **VPS única** com HTTPS (Caddy/Let's Encrypt); frontend HTML/CSS/JS atual servido pelo próprio Laravel. Sem microserviços, sem Redis obrigatório, sem SPA separada.
+- **GitHub Pages:** deixa de hospedar a operação; o repositório atual (`crossfit-hr-dashboard`) fica como **vitrine/demonstração** do MVP. Operação (front + back + banco) migra para VPS.
+- **Novo repositório recomendado:** `hymax-app` (privado) para o monólito Laravel; importar o dashboard para `public/`.
+- **Multi-box:** todas as tabelas de domínio com `box_id`; tema white-label por box em JSON (logo, nome, cores) aplicado via variáveis CSS, com fallback HyMax/Gama CF.
+- **Ingestão agnóstica de fonte:** endpoint `/api/v1/sessions/{id}/samples` com `source` (`ble`/`ant`/`sim`) e `sample_uuid` idempotente. Preparar interface JS de fonte para trocar BLE → agente local ANT+ sem reescrever dashboard/banco.
+- **Offline-first:** IndexedDB (snapshot da sessão + fila de lotes) e Service Worker no navegador; reenvio com backoff quando internet/servidor cair. Limite físico: queda de energia do notebook interrompe a leitura BLE; fase ANT+ prevê agente local com SQLite.
+- **Sistema de gestão da Gama CF:** **NextFit**; integração futura apenas se houver API/exportação, sem acoplar o MVP.
+- **Conta Google:** Google One/Google+ não inclui VM nem créditos de Google Cloud; o free tier do Google Cloud (e2-micro) é independente. VPS inicial recomendada: Oracle Cloud Always Free (ARM 2 OCPU/12 GB, cartão, risco de coleta por ociosidade) ou alternativa gratuita/paga barata quando houver cliente pagante.
+- **Documentação criada:** `README.md`, `docs/business-plan.md`, `docs/architecture.md`, `docs/roadmap.md`.
+
 ## Resumo do Projeto
 - **Projeto:** MVP de Painel de Frequência Cardíaca para CrossFit (Gama CF / cliente Tâmara).
 - **Hardware Alvo:** Coospo HW807 (BLE 5.0 + ANT+, com memória interna lida só pelo app Heartool) e similares com GATT `0x180D`.
@@ -50,11 +62,12 @@
 - Implicação para a oferta: **não vender automação básica de agendamento** (ela já tem). Posicionar o Clinic WhatsApp como camada extra (ex.: pós-venda, retenção, cobrança, reativação de inativos, integração com o histórico do painel de FC).
 
 ## Próximos Passos
+0. **[ ]** Criar repositório `hymax-app` (privado) com monólito Laravel + MySQL, VPS com HTTPS e dashboard migrado para `public/`; depois implementar schema multi-box e persistência de sessão/amostras (ver `docs/roadmap.md`).
 1. **[ ]** Rodar o piloto com 6–8 pulseiras reais e medir quedas/latência no notebook.
    - **Atenção:** média de 12–15 alunos por aula > limite BLE (~7–8). Definir com a cliente: rodízio/parte da turma no piloto, ou antecipar fase 2 (segundo ponto receptor/ANT+) se ela quiser cobrir a turma inteira.
 2. **[ ]** Validar a reconexão na rua (entrar/sair do alcance) em aula real.
 3. **[ ]** Definir e comprar as 10 pulseiras (HW807 ≈ R$ 250–400 cada) + carregador múltiplo/hub.
-4. **[ ]** Fase 2: banco (Supabase free) para histórico/login do aluno.
+4. **[ ]** Fase 2: monólito Laravel + MySQL em VPS (frontend + backend + banco no mesmo servidor; GitHub apenas vitrine) para histórico/login do aluno; integração NextFit depois, se houver API.
 5. **[ ]** Só depois: receptor ANT+ (dongle + mini PC/TV box, ~R$ 1.800–3.000).
 6. **[ ]** Apresentar oferta do Clinic WhatsApp para a academia em conversa separada (ver contexto acima).
 

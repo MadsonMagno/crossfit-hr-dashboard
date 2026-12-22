@@ -33,6 +33,17 @@
 - [x] Corrigir media query de TV (`or` inválido → vírgula)
 
 ## Próximos Passos (Piloto)
+
+## Fase 2: HyMax — Monólito VPS (em planejamento, 22/12/2026)
+- [x] Definir nome HyMax e documentação de negócio/arquitetura/roadmap em `docs/`
+- [x] Decidir Laravel monólito + MySQL em VPS única com HTTPS; GitHub Pages vira vitrine
+- [x] Definir multi-box white-label, ingestão agnóstica (BLE/sim/ANT+) e cache offline IndexedDB/Service Worker
+- [ ] Criar repositório privado `hymax-app` com Laravel + MySQL
+- [ ] Provisionar VPS (Oracle Always Free ou alternativa) e configurar HTTPS
+- [ ] Migrar dashboard para Laravel e criar schema inicial (boxes, users, students, bracelets, sessions, bpm_samples, session_reports)
+- [ ] Implementar persistência de sessão, ingestão em lote idempotente, fila offline e histórico
+- [ ] Avaliar integração NextFit apenas se houver API/exportação
+
 - [x] Remover aviso visual de "sem sinal" em todos os lugares: TV e relatório (card congela no último BPM válido; relatório só com consolidado do treino) — pedido da Tâmara em 15/12
 - [ ] Definir com a cliente a cobertura da turma: média de 12–15 alunos/aula > limite BLE (~7–8)
 - [ ] Rodar piloto com 6–8 pulseiras simultâneas no notebook e medir quedas/latência
@@ -40,6 +51,6 @@
 - [ ] Teste de latência: cinta peitoral × pulseira óptica
 - [ ] Testar dongle USB Bluetooth 5.3 com antena em extensor (USB 2.0)
 - [ ] Validar lote de 10 pulseiras na prática com alunos do box
-- [ ] Fase 2: banco em nuvem (Supabase/Firebase) para histórico/login do aluno
+- [ ] Fase 2: monólito Laravel + MySQL em VPS (frontend, backend e banco juntos; GitHub apenas vitrine) para histórico/login do aluno; integração NextFit somente se houver API/exportação
 - [ ] Fase 3 (avaliar): receptor ANT+ (dongle + mini PC/TV box) para 20+ simultâneos
 - [ ] Apresentar oferta do Clinic WhatsApp para a academia (conversa separada)

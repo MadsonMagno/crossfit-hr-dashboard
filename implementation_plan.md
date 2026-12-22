@@ -69,6 +69,16 @@ Em contrapartida, o box já possui um **Samsung Galaxy ocioso** e uma **TV com C
 3. **Driver Web Bluetooth (`0x180D`):** Implementar no `app.js` a função `navigator.bluetooth.requestDevice` com leitura da característica `0x2A37`.
 4. **Fase 2 (Nuvem / Futuro):** Quando a academia quiser histórico de atletas, matrículas e ranking perpétuo, migrar para Supabase/Firebase.
 
+## 9. Atualização de Arquitetura (22/12/2026 — HyMax)
+
+Direção atual substitui a hospedagem em GitHub Pages/Supabase para a operação:
+- Produto renomeado para **HyMax**; monólito **Laravel + MySQL** em VPS única com HTTPS; frontend HTML/CSS/JS atual servido pelo Laravel.
+- GitHub Pages/repositório atual permanece apenas como vitrine/demonstração do MVP.
+- Novo repositório recomendado: `hymax-app` (privado) com o monólito.
+- Multi-box por `box_id`, tema white-label por box, ingestão de amostras agnóstica de fonte (BLE/simulador/ANT+) com idempotência, cache offline no navegador (IndexedDB + Service Worker).
+- Fase ANT+ entra como agente local postando na mesma API. NextFit é o sistema de gestão da Gama CF, com integração futura opcional.
+- Detalhes completos em `docs/business-plan.md`, `docs/architecture.md` e `docs/roadmap.md`.
+
 ## 8. Status das Fases
 - [x] **Fase 1 (MVP Simulador, Gestão de Turma & Debrief):** Concluído e validado.
 - [ ] **Fase 1.5 (Homologação Real no Galaxy + Chromecast + Pulseira):** Próxima etapa em andamento.
